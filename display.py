@@ -4,10 +4,6 @@ from machine import Pin, PWM
 from pimoroni import Button, RGBLED
 from picographics import PicoGraphics, DISPLAY_PICO_DISPLAY_2
 
-
-
-
-
 # Initialize 2.0 Display (320x240)
 display = PicoGraphics(display=DISPLAY_PICO_DISPLAY_2)
 display.set_font("sans")
@@ -43,31 +39,48 @@ for _ in range(40):
     stars.append([x, y, color])
 
 
-def draw_screen(status_text, time_text, text_color):
+def draw_screen(status_text, time_text, text_color, x_offset=0, y_offset=0):
     # print("draw_screen")
     display.set_pen(BLACK)
     display.clear()
     
-    display.set_pen(text_color)
+    display.set_pen(WHITE)
     display.rectangle(2, 2, 316, 236)
     display.set_pen(BLACK)
     display.rectangle(5, 5, 310, 230)
     
-    display.set_pen(WHITE)
-    print(f"draw_screen {status_text} {time_text} {text_color}")
-    display.text(status_text, 15, 50, wordwrap=280, scale=1.5)
     display.set_pen(text_color)
-    display.text(time_text, 30, 100, wordwrap=280, scale=1)
+    print(f"draw_screen {status_text} {time_text} {text_color}")
+    display.text(status_text, 15 + x_offset, 50 + y_offset, wordwrap=280, scale=1.5)
+    display.set_pen(text_color)
+    display.text(time_text, 30 + x_offset, 100 + y_offset, wordwrap=280, scale=1)
     display.update()
+
 
 i = 5
 
+# Timer
 while i > 0:
+    color = WHITE
+
+    if i <= 10:
+        color = RED
+
     mins, secs = divmod(i, 60)
     timer_str = "T- {:02d}:{:02d}".format(mins, secs)
-    draw_screen("COUNTDOWN INITIATED", timer_str, RED)
+    draw_screen("COUNTDOWN INITIATED", timer_str, color)
     i -= 1
     time.sleep(1)
+
+# Liftoff
+i = 3
+
+while i > 0:
+    draw_screen("LIFTOFF", "", GREEN, x_offset=60, y_offset=60)
+    i -= 1
+    time.sleep(1)
+
+
 
 x = 100
 y = 70
@@ -80,10 +93,14 @@ def draw_rocket(x, y, flame_state):
         display.triangle(x, y + 60, x - 6, y + 72, x + 6, y + 72)
 
     # left fin
+    display.set_pen(WHITE)
+    display.triangle(x - 14, y + 38, x - 36, y + 62, x - 12, y + 60)
     display.set_pen(FIN_COLOR)
     display.triangle(x - 12, y + 38, x - 36, y + 60, x - 12, y + 60)
 
     # right fin
+    display.set_pen(WHITE)
+    display.triangle(x + 14, y + 38, x + 36, y + 62, x + 12, y + 60)
     display.set_pen(FIN_COLOR)
     display.triangle(x + 12, y + 38, x + 36, y + 60, x + 12, y + 60)
 
@@ -119,7 +136,7 @@ shake_y = 0
 
 i = 35
 
-# Liftoff
+# Rocket Liftoff
 while i > 0:
     display.set_pen(BLACK)
     display.clear()

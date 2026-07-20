@@ -68,11 +68,11 @@ def draw_screen(status_text, time_text, text_color):
 
 def draw_rocket(x, y, flame_state):
     """Draws an upscaled retro rocket."""
-    if flame_state:
-        display.set_pen(RED)
-        display.triangle(x, y + 60, x - 12, y + 80, x + 12, y + 80)
-        display.set_pen(ORANGE)
-        display.triangle(x, y + 60, x - 6, y + 72, x + 6, y + 72)
+    # if flame_state:
+    #     display.set_pen(RED)
+    #     display.triangle(x, y + 60, x - 12, y + 80, x + 12, y + 80)
+    #     display.set_pen(ORANGE)
+    #     display.triangle(x, y + 60, x - 6, y + 72, x + 6, y + 72)
     
     display.set_pen(RED)
     display.triangle(x - 12, y + 40, x - 24, y + 60, x - 12, y + 60)
