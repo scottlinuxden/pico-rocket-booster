@@ -57,7 +57,7 @@ def draw_screen(status_text, time_text, text_color, x_offset=0, y_offset=0):
     display.update()
 
 
-i = 5
+i = 15
 
 # Timer
 while i > 0:
