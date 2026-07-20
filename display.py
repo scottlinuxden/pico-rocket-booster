@@ -8,6 +8,7 @@ from picographics import PicoGraphics, DISPLAY_PICO_DISPLAY_2
 # Initialize 2.0 Display (320x240)
 display = PicoGraphics(display=DISPLAY_PICO_DISPLAY_2)
 display.set_font("sans")
+display.set_thickness(2)
 
 # Base Color Palette
 BLACK = display.create_pen(0, 0, 0)
@@ -15,9 +16,10 @@ WHITE = display.create_pen(255, 255, 255)
 RED = display.create_pen(255, 60, 60)
 GREEN = display.create_pen(50, 255, 50)
 ORANGE = display.create_pen(255, 140, 0)
-SKY_BLUE = display.create_pen(0, 10, 35)    
+SKY_BLUE = display.create_pen(0, 50, 200)    
 GRAY = display.create_pen(100, 100, 100)     
 LIGHT_GRAY = display.create_pen(160, 160, 160)
+FIN_COLOR = display.create_pen(89, 140, 194)
 
 # Extra Palette for Star Variants and Earth
 BLUE_STAR = display.create_pen(100, 150, 255)
@@ -55,12 +57,12 @@ def draw_screen(status_text, time_text, text_color):
     display.text(time_text, 30, 100, wordwrap=280, scale=1)
     display.update()
 
-# i = 60
+i = 5
 
-# while i > 0:
-#     draw_screen("COUNTDOWN INITIATED", f"T-{i} Seconds", WHITE)
-#     i -= 1
-#     time.sleep(1)
+while i > 0:
+    draw_screen("COUNTDOWN INITIATED", f"T-{i} Seconds", RED)
+    i -= 1
+    time.sleep(1)
 
 x = 100
 y = 70
@@ -72,18 +74,25 @@ def draw_rocket(x, y, flame_state):
         display.set_pen(ORANGE)
         display.triangle(x, y + 60, x - 6, y + 72, x + 6, y + 72)
 
-    display.set_pen(RED)
+    # left fin
+    display.set_pen(FIN_COLOR)
     display.triangle(x - 12, y + 40, x - 24, y + 60, x - 12, y + 60)
+
+    # right fin
+    display.set_pen(FIN_COLOR)
     display.triangle(x + 12, y + 40, x + 24, y + 60, x + 12, y + 60)
 
     display.set_pen(WHITE)
     display.rectangle(x - 12, y + 15, 24, 45)
 
+    # cockpit
     display.set_pen(RED)
     display.triangle(x, y, x - 12, y + 15, x + 12, y + 15)
 
     display.set_pen(SKY_BLUE)
-    display.circle(x, y + 30, 5)
+
+    display.text("USA", x, y + 20, scale=0.5, angle=90)
+    # display.circle(x, y + 30, 5)
 
 
 def draw_earth(x, y, radius):
@@ -130,7 +139,7 @@ while i > 0:
     display.update()
     time.sleep(0.01)
 
-while rocket_y > -5:
+while rocket_y > 0:
     display.set_pen(BLACK)
     display.clear()
 
@@ -179,9 +188,11 @@ while True:
         display.pixel(star[0], star[1])
 
     draw_earth(320 // 2, int(earth_y), int(earth_radius))
-    draw_rocket(320 // 2, 0, flame_toggle)
+    draw_rocket(320 // 2, rocket_y, flame_toggle)
 
-    # rocket_y -= 7
+    if rocket_y < 90 and earth_radius <= 30:
+        rocket_y += 2
+
     earth_y += 0.5
     earth_radius -= 0.5
     flame_toggle = not flame_toggle
