@@ -5,6 +5,9 @@ from pimoroni import Button, RGBLED
 from picographics import PicoGraphics, DISPLAY_PICO_DISPLAY_2
 
 
+
+
+
 # Initialize 2.0 Display (320x240)
 display = PicoGraphics(display=DISPLAY_PICO_DISPLAY_2)
 display.set_font("sans")
@@ -60,7 +63,9 @@ def draw_screen(status_text, time_text, text_color):
 i = 5
 
 while i > 0:
-    draw_screen("COUNTDOWN INITIATED", f"T-{i} Seconds", RED)
+    mins, secs = divmod(i, 60)
+    timer_str = "T- {:02d}:{:02d}".format(mins, secs)
+    draw_screen("COUNTDOWN INITIATED", timer_str, RED)
     i -= 1
     time.sleep(1)
 
@@ -76,18 +81,18 @@ def draw_rocket(x, y, flame_state):
 
     # left fin
     display.set_pen(FIN_COLOR)
-    display.triangle(x - 12, y + 40, x - 24, y + 60, x - 12, y + 60)
+    display.triangle(x - 12, y + 38, x - 36, y + 60, x - 12, y + 60)
 
     # right fin
     display.set_pen(FIN_COLOR)
-    display.triangle(x + 12, y + 40, x + 24, y + 60, x + 12, y + 60)
+    display.triangle(x + 12, y + 38, x + 36, y + 60, x + 12, y + 60)
 
     display.set_pen(WHITE)
     display.rectangle(x - 12, y + 15, 24, 45)
 
     # cockpit
     display.set_pen(RED)
-    display.triangle(x, y, x - 12, y + 15, x + 12, y + 15)
+    display.triangle(x, y, x - 15, y + 15, x + 14, y + 15)
 
     display.set_pen(SKY_BLUE)
 
@@ -109,12 +114,18 @@ earth_x = -40
 earth_y = 240
 earth_radius = 60
 flame_toggle = True
+shake_x = 0
+shake_y = 0
 
-i = 7
+i = 35
 
+# Liftoff
 while i > 0:
     display.set_pen(BLACK)
     display.clear()
+
+    shake_x = random.randint(-4, 4)
+    shake_y = random.randint(-3, 3)
 
     # 1. Background multi-colored stars scrolling down
     for star in stars:
@@ -125,13 +136,13 @@ while i > 0:
             star[2] = random.choice(STAR_COLORS)  # Pick a new color for the fresh star
 
         display.set_pen(star[2])
-        display.pixel(star[0], star[1])
+        display.pixel(star[0] + shake_x, star[1] + shake_y)
             
         display.set_pen(star[2])
-        display.pixel(star[0], star[1])
+        display.pixel(star[0] + shake_x, star[1] + shake_y)
 
-    draw_earth(320 // 2, int(earth_y), int(earth_radius))
-    draw_rocket(320 // 2, rocket_y, flame_toggle)
+    draw_earth(320 // 2 + shake_x, int(earth_y) + shake_y, int(earth_radius))
+    draw_rocket(320 // 2 + shake_x, rocket_y + shake_y, flame_toggle)
 
     i -= 1
     flame_toggle = not flame_toggle
@@ -139,6 +150,7 @@ while i > 0:
     display.update()
     time.sleep(0.01)
 
+# Flying Away
 while rocket_y > 0:
     display.set_pen(BLACK)
     display.clear()
@@ -160,7 +172,7 @@ while rocket_y > 0:
     draw_earth(320 // 2, int(earth_y), int(earth_radius))
     draw_rocket(320 // 2, rocket_y, flame_toggle)
 
-    rocket_y -= 7
+    rocket_y -= 2
     earth_y += 0.5
     earth_radius -= 0.5
     flame_toggle = not flame_toggle
@@ -168,7 +180,7 @@ while rocket_y > 0:
     display.update()
     time.sleep(0.01)
 
-
+# Earth is gone
 while True:
     display.set_pen(BLACK)
     display.clear()
