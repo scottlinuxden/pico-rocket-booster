@@ -10,7 +10,6 @@ display = PicoGraphics(display=DISPLAY_PICO_DISPLAY_2)
 display.set_font("sans")
 
 # Base Color Palette
-# Base Color Palette
 BLACK = display.create_pen(0, 0, 0)
 WHITE = display.create_pen(255, 255, 255)
 RED = display.create_pen(255, 60, 60)
@@ -26,6 +25,18 @@ YELLOW_STAR = display.create_pen(255, 240, 150)
 RED_STAR = display.create_pen(255, 100, 100)
 EARTH_BLUE = display.create_pen(0, 80, 220)
 EARTH_GREEN = display.create_pen(30, 160, 60)
+
+# Store color variables in a list for random assignment
+STAR_COLORS = [WHITE, BLUE_STAR, YELLOW_STAR, RED_STAR]
+
+# Generate 40 stars with assigned color indices: [[x, y, color_pen], ...]
+stars = []
+for _ in range(40):
+    x = random.randint(0, 320)
+    y = random.randint(0, 240)
+    color = random.choice(STAR_COLORS)
+    stars.append([x, y, color])
+
 
 def draw_screen(status_text, time_text, text_color):
     # print("draw_screen")
@@ -44,58 +55,136 @@ def draw_screen(status_text, time_text, text_color):
     display.text(time_text, 30, 100, wordwrap=280, scale=1)
     display.update()
 
+# i = 60
+
+# while i > 0:
+#     draw_screen("COUNTDOWN INITIATED", f"T-{i} Seconds", WHITE)
+#     i -= 1
+#     time.sleep(1)
+
+x = 100
+y = 70
+
 def draw_rocket(x, y, flame_state):
-    """Draws an upscaled retro rocket."""
-
-    display.set_pen(BLACK)
-    display.clear()
-
-    print("draw_rocket")
     if flame_state:
         display.set_pen(RED)
         display.triangle(x, y + 60, x - 12, y + 80, x + 12, y + 80)
         display.set_pen(ORANGE)
         display.triangle(x, y + 60, x - 6, y + 72, x + 6, y + 72)
-    
+
     display.set_pen(RED)
     display.triangle(x - 12, y + 40, x - 24, y + 60, x - 12, y + 60)
     display.triangle(x + 12, y + 40, x + 24, y + 60, x + 12, y + 60)
-    
+
     display.set_pen(WHITE)
     display.rectangle(x - 12, y + 15, 24, 45)
-    
+
     display.set_pen(RED)
     display.triangle(x, y, x - 12, y + 15, x + 12, y + 15)
-    
+
     display.set_pen(SKY_BLUE)
     display.circle(x, y + 30, 5)
 
-# display.set_pen(BLACK)
-# display.clear()
 
-# display.set_font("sans")
-# display.set_pen(WHITE)
+def draw_earth(x, y, radius):
+    display.set_pen(EARTH_BLUE)
+    display.circle(x, y, radius)
+    # Add a green landmass blob on Earth
+    display.set_pen(EARTH_GREEN)
+    display.circle(x , y - 20, int(radius * 0.35))
 
-# # print(f"draw_screen {status_text} {time_text} {text_color}")
-# display.text("Hello World", 20, 100, 300, scale=1.5)
-# display.update()
 
-# display.set_pen(BLACK)
-# display.clear()
+rocket_y = 140
 
-# display.set_pen(WHITE)
-# display.triangle(0, 0, 25, 25, 0, 25)
+earth_x = -40
+earth_y = 240
+earth_radius = 60
+flame_toggle = True
 
-# display.set_pen(RED)
-# display.text("Hello World", 20, 100, 300, scale=1.5)
-
-# display.update()
-
-# draw_rocket(15, 50, False)
-
-i = 60
+i = 7
 
 while i > 0:
-    draw_screen("COUNTDOWN INITIATED", f"T-{i} Seconds", WHITE)
+    display.set_pen(BLACK)
+    display.clear()
+
+    # 1. Background multi-colored stars scrolling down
+    for star in stars:
+        star[1] += 3  # Increase Y position (scroll down)
+        if star[1] > 240:
+            star[1] = 0
+            star[0] = random.randint(0, 320)
+            star[2] = random.choice(STAR_COLORS)  # Pick a new color for the fresh star
+
+        display.set_pen(star[2])
+        display.pixel(star[0], star[1])
+            
+        display.set_pen(star[2])
+        display.pixel(star[0], star[1])
+
+    draw_earth(320 // 2, int(earth_y), int(earth_radius))
+    draw_rocket(320 // 2, rocket_y, flame_toggle)
+
     i -= 1
-    time.sleep(1)
+    flame_toggle = not flame_toggle
+
+    display.update()
+    time.sleep(0.01)
+
+while rocket_y > -5:
+    display.set_pen(BLACK)
+    display.clear()
+
+    # 1. Background multi-colored stars scrolling down
+    for star in stars:
+        star[1] += 3  # Increase Y position (scroll down)
+        if star[1] > 240:
+            star[1] = 0
+            star[0] = random.randint(0, 320)
+            star[2] = random.choice(STAR_COLORS)  # Pick a new color for the fresh star
+
+        display.set_pen(star[2])
+        display.pixel(star[0], star[1])
+            
+        display.set_pen(star[2])
+        display.pixel(star[0], star[1])
+
+    draw_earth(320 // 2, int(earth_y), int(earth_radius))
+    draw_rocket(320 // 2, rocket_y, flame_toggle)
+
+    rocket_y -= 7
+    earth_y += 0.5
+    earth_radius -= 0.5
+    flame_toggle = not flame_toggle
+
+    display.update()
+    time.sleep(0.01)
+
+
+while True:
+    display.set_pen(BLACK)
+    display.clear()
+
+    # 1. Background multi-colored stars scrolling down
+    for star in stars:
+        star[1] += 3  # Increase Y position (scroll down)
+        if star[1] > 240:
+            star[1] = 0
+            star[0] = random.randint(0, 320)
+            star[2] = random.choice(STAR_COLORS)  # Pick a new color for the fresh star
+
+        display.set_pen(star[2])
+        display.pixel(star[0], star[1])
+            
+        display.set_pen(star[2])
+        display.pixel(star[0], star[1])
+
+    draw_earth(320 // 2, int(earth_y), int(earth_radius))
+    draw_rocket(320 // 2, 0, flame_toggle)
+
+    # rocket_y -= 7
+    earth_y += 0.5
+    earth_radius -= 0.5
+    flame_toggle = not flame_toggle
+
+    display.update()
+    time.sleep(0.01)

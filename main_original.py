@@ -56,9 +56,9 @@ def draw_screen(status_text, time_text, text_color):
     display.clear()
     
     display.set_pen(text_color)
-    display.rect(2, 2, 316, 236)
+    display.rectangle(2, 2, 316, 236)
     display.set_pen(BLACK)
-    display.rect(5, 5, 310, 230)
+    display.rectangle(5, 5, 310, 230)
     
     display.set_pen(WHITE)
     display.text(status_text, 25, 40, wordwrap=280, scale=4)
@@ -79,7 +79,7 @@ def draw_rocket(x, y, flame_state):
     display.triangle(x + 12, y + 40, x + 24, y + 60, x + 12, y + 60)
     
     display.set_pen(WHITE)
-    display.rect(x - 12, y + 15, 24, 45)
+    display.rectangle(x - 12, y + 15, 24, 45)
     
     display.set_pen(RED)
     display.triangle(x, y, x - 12, y + 15, x + 12, y + 15)
